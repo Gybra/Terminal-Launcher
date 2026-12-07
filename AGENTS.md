@@ -111,10 +111,10 @@ For every pull request:
    - `herdr agent start <name> --kind pi --pane <id> -- --model claude-bridge/claude-opus-5-5 --thinking high`
    - `herdr agent prompt <name> <review text>`
    In the Herdr desktop app (`HC_TERMINAL_ID` set, no `HERDR_ENV`), the `herdr pane`/`herdr agent` commands do not apply; use herdr-core instead:
-   - copy the `herdr.space` and `herdr.tab` labels from `hc get "$HC_TERMINAL_ID" --json`
-   - `hc run --bg --name <name> --cwd "$PWD" --label herdr.space=<space> --label herdr.tab=<tab> -- /usr/bin/env "PATH=$PATH" pi --model claude-bridge/claude-opus-5-5 --thinking high "<review text>"`
+   - copy the `herdr.space` and `herdr.tab` labels from `hc get "$HC_TERMINAL_ID" --json`; without them this terminal is a hidden worker, not a pane, and Herdr is unavailable
+   - write the review text to a temporary file and run `hc run --bg --name <new-name> --cwd "$PWD" --label herdr.space=<space> --label herdr.tab=<tab> -- /usr/bin/env "PATH=$PATH" pi --model claude-bridge/claude-opus-5-5 --thinking high @<review-file> "Follow the attached instructions."`; it opens as a pane in the current tab, placed by the app
    - hc starts programs with its own PATH, hence `/usr/bin/env "PATH=$PATH"`
-   - follow it with `hc wait <name>` (repeated until it reports `turn` 1 or more; right after launch it can return before Pi starts) and `hc read <name>`; without those labels the terminal is a hidden worker, not a pane
+   - repeat `hc wait <name>` until the verdict exists (right after launch it can return before Pi starts) and read it with `hc read <name>`
    Preserve this working directory and leave user focus unchanged. Keep the pane open until that agent writes a findings list and a verdict (`approve` or `request changes`). A hung process, an empty pane, or an exit status without that writeup is not a completed review: stop and report the blocker; do not open the PR. Read the output, verify every finding against the code, and fix every valid finding before delivery. The PR body must state that this review ran and what it verdicted.
 5. Run the required local Gradle gate.
 6. Confirm the PR links and closes exactly one issue, CI `build-and-test` is green, and only the repository owner performs the merge.
