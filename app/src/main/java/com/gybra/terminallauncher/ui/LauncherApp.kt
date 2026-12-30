@@ -94,10 +94,7 @@ public fun LauncherApp(
                 onExpandNotifications = onExpandNotifications,
                 onExpandQuickSettings = onExpandQuickSettings,
                 onOpenOverview = onOpenOverview,
-                onOpenHomeSettings = {
-                    releasePrompt()
-                    onOpenSystemScreen(SystemScreen.HomeSettings)
-                },
+                onOpenHomeSettings = { releasePrompt(); onOpenSystemScreen(SystemScreen.HomeSettings) },
                 promptActions = promptActions,
             )
         } else if (destination == LauncherDestination.SETTINGS) {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -112,23 +113,13 @@ public fun HomeScreen(
         if (state.statusClock != null || state.statusBattery != null) {
             StatusLine(clock = state.statusClock, battery = state.statusBattery)
         }
-        LazyColumn(
-            state = rows,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .testTag(TestTag.HOME_LIST.tag),
-            verticalArrangement = Arrangement.Bottom,
-        ) {
-            welcomeLines(lines = state.welcomeLines)
-            pinnedItems(state = state, rowActions = rowActions)
-            terminalHistory(state = state, rowActions = rowActions)
-            searchResults(state = state, rowActions = rowActions)
-            defaultLauncherInvitation(
-                line = state.defaultLauncherInvitation,
-                onClick = onOpenHomeSettings,
-            )
-        }
+        HomeList(
+            state = state,
+            rows = rows,
+            rowActions = rowActions,
+            onOpenHomeSettings = onOpenHomeSettings,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
         Prompt(
             prompt = state.shellProfile.prompt(state.shellContext),
             cursor = state.shellProfile.cursor,
@@ -136,6 +127,27 @@ public fun HomeScreen(
             actions = promptActions,
             focusRequester = promptFocus,
         )
+    }
+}
+
+@Composable
+private fun HomeList(
+    state: HomeUiState,
+    rows: LazyListState,
+    rowActions: RowActions,
+    onOpenHomeSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        state = rows,
+        modifier = modifier.testTag(TestTag.HOME_LIST.tag),
+        verticalArrangement = Arrangement.Bottom,
+    ) {
+        welcomeLines(lines = state.welcomeLines)
+        pinnedItems(state = state, rowActions = rowActions)
+        terminalHistory(state = state, rowActions = rowActions)
+        searchResults(state = state, rowActions = rowActions)
+        defaultLauncherInvitation(line = state.defaultLauncherInvitation, onClick = onOpenHomeSettings)
     }
 }
 
