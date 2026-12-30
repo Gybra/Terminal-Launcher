@@ -53,6 +53,7 @@ public class HomeViewModel(
     private val promptState = MutableStateFlow(PromptState())
     private val history = MutableStateFlow<List<TerminalEntry>>(emptyList())
     private val heldApplication = MutableStateFlow<HeldApplication?>(null)
+    private val defaultLauncher = MutableStateFlow(true)
     private val submittedActionRequests = Channel<SubmittedAction>(capacity = Channel.BUFFERED)
 
     /** Actions the composition root performs after a submitted line, each delivered once. */
@@ -99,11 +100,15 @@ public class HomeViewModel(
         ),
         heldApplication,
         notificationCounts,
-    ) { state, held, counts ->
+        defaultLauncher,
+    ) { state, held, counts, isDefault ->
         state.copy(
             holdChoices = choicesFor(held?.app, state),
             holdRowKey = held?.rowKey,
             notificationCounts = counts,
+            defaultLauncherInvitation = state.shellProfile
+                .formatDefaultLauncherInvitation()
+                .takeIf { !isDefault },
         )
     }.stateIn(
         scope = viewModelScope,
@@ -119,6 +124,11 @@ public class HomeViewModel(
 
     init {
         unpinRemovedPackages()
+    }
+
+    /** Updates whether Android currently resolves Home to this launcher. */
+    public fun refreshDefaultLauncher(isDefault: Boolean) {
+        defaultLauncher.value = isDefault
     }
 
     public fun updatePromptValue(value: PromptState) {
@@ -368,8 +378,15 @@ public class HomeViewModel(
                 pinnedPackages = preferences.pinnedPackages,
             ),
             history = history,
-            helpInvitation = shellProfile.formatHelpInvitation().takeIf {
-                pinnedApps.isEmpty() && preferences.pinnedShortcuts.isEmpty() && history.isEmpty()
+            welcomeLines = if (
+                pinnedApps.isEmpty() &&
+                preferences.pinnedShortcuts.isEmpty() &&
+                history.isEmpty() &&
+                prompt.input.isBlank()
+            ) {
+                shellProfile.formatWelcomeLines()
+            } else {
+                emptyList()
             },
             statusClock = deviceStatus.clockText
                 .takeIf { preferences.showClock && it.isNotEmpty() },

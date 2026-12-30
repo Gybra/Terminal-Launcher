@@ -295,15 +295,47 @@ private fun RowScope.ColorSwatch(
 /** Whether Android lets the launcher read notifications, with the way to grant it while it does not. */
 @Composable
 internal fun NotificationAccessRow(state: SettingsUiState, onOpenSettings: () -> Unit) {
-    val colors = LocalTerminalColors.current
-    val status = if (state.notificationAccess) SettingsEntry.NOTIFICATION_ENABLED else SettingsEntry.OFF
-    SettingRow(
+    SystemAccessRow(
         state = state,
         entry = SettingsEntry.NOTIFICATION_ACCESS,
+        enabled = state.notificationAccess,
+        enabledStatus = SettingsEntry.NOTIFICATION_ENABLED,
+        actionEntry = SettingsEntry.NOTIFICATION_SETTINGS,
+        onOpenSettings = onOpenSettings,
+    )
+}
+
+/** Whether Android resolves Home to this launcher, with the way to set it while it does not. */
+@Composable
+internal fun DefaultLauncherRow(state: SettingsUiState, onOpenSettings: () -> Unit) {
+    SystemAccessRow(
+        state = state,
+        entry = SettingsEntry.DEFAULT_LAUNCHER,
+        enabled = state.isDefaultLauncher,
+        enabledStatus = SettingsEntry.DEFAULT_LAUNCHER_ACTIVE,
+        actionEntry = SettingsEntry.DEFAULT_LAUNCHER_SETTINGS,
+        onOpenSettings = onOpenSettings,
+    )
+}
+
+@Composable
+private fun SystemAccessRow(
+    state: SettingsUiState,
+    entry: SettingsEntry,
+    enabled: Boolean,
+    enabledStatus: SettingsEntry,
+    actionEntry: SettingsEntry,
+    onOpenSettings: () -> Unit,
+) {
+    val colors = LocalTerminalColors.current
+    val status = if (enabled) enabledStatus else SettingsEntry.OFF
+    SettingRow(
+        state = state,
+        entry = entry,
         trailing = { BasicText(text = state.write(status.label), style = terminalTextStyle(colors.foreground)) },
     ) {
-        if (!state.notificationAccess) {
-            ActionLine(text = state.write(SettingsEntry.NOTIFICATION_SETTINGS.label), onClick = onOpenSettings)
+        if (!enabled) {
+            ActionLine(text = state.write(actionEntry.label), onClick = onOpenSettings)
         }
     }
 }

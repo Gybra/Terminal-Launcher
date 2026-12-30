@@ -21,6 +21,7 @@ public data class SettingsActions(
     public val setBadgeBackground: (String?) -> Unit = {},
     public val setBadgeText: (String?) -> Unit = {},
     public val setBadgeSize: (BadgeSize) -> Unit = {},
+    public val openHomeSettings: () -> Unit = {},
     public val openNotificationAccess: () -> Unit = {},
     public val acceptAccessibilityDisclosure: () -> Unit = {},
     public val dismissAccessibilityDisclosure: () -> Unit = {},

@@ -125,6 +125,7 @@ class LauncherIntegrationTest {
                     "android   Open Android settings",
                     "wifi      Open Wi-Fi settings",
                     "bluetooth Open Bluetooth settings",
+                    "home      Open home settings",
                     "",
                     "launcher",
                     "help      Show available commands",

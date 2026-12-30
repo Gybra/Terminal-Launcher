@@ -40,6 +40,7 @@ import com.gybra.terminallauncher.shell.dos.DosShellProfile
 import com.gybra.terminallauncher.shell.unix.UnixShellProfile
 import com.gybra.terminallauncher.theme.TerminalTheme
 import com.gybra.terminallauncher.theme.colors
+import com.gybra.terminallauncher.ui.home.HomeItem
 import com.gybra.terminallauncher.ui.home.HomeUiState
 import com.gybra.terminallauncher.ui.home.PromptActions
 import com.gybra.terminallauncher.ui.home.PromptState
@@ -249,6 +250,31 @@ class LauncherAppTest {
         composeRule.waitForIdle()
         assertEquals(1, notifications)
         assertEquals(1, quickSettings)
+    }
+
+    @Test
+    fun `opens home settings when tapping the default launcher invitation on Home`() {
+        var openedScreen: SystemScreen? = null
+        composeRule.setContent {
+            LauncherApp(
+                homeState = homeState().copy(
+                    defaultLauncherInvitation = UnixShellProfile.formatDefaultLauncherInvitation(),
+                ),
+                settingsState = settingsState(),
+                settingsActions = emptySettingsActions(),
+                promptActions = emptyPromptActions(),
+                submittedActions = emptyFlow(),
+                onLaunchApp = {},
+                onLaunchShortcut = {},
+                onRowStart = {},
+                onLockScreen = {},
+                onOpenSystemScreen = { openedScreen = it },
+                onRestartLauncher = {},
+            )
+        }
+
+        composeRule.onNodeWithTag(HomeItem.DEFAULT_LAUNCHER_INVITATION.key).performClick()
+        assertEquals(SystemScreen.HomeSettings, openedScreen)
     }
 
     @Test

@@ -5,7 +5,8 @@ package com.gybra.terminallauncher.ui.home
  * A row listing something the device carries names it through [rowKey].
  */
 public enum class HomeItem(public val key: String) {
-    HELP_INVITATION("help-invitation"),
+    WELCOME("welcome"),
+    DEFAULT_LAUNCHER_INVITATION("default-launcher-invitation"),
     PINNED_HEADER("pinned-header"),
     PINNED_FOOTER("pinned-footer"),
     SHORTCUT("shortcut"),

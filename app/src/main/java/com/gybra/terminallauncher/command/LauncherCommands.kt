@@ -43,6 +43,11 @@ public fun launcherCommands(
         description = "Open Bluetooth settings",
         screen = SystemScreen.BluetoothSettings,
     ),
+    SystemScreenCommand(
+        id = Command.HOME_SETTINGS,
+        description = "Open home settings",
+        screen = SystemScreen.HomeSettings,
+    ),
     HelpCommand,
     ClearCommand,
     SettingsCommand,

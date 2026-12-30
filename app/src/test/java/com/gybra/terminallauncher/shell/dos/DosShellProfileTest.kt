@@ -180,8 +180,23 @@ class DosShellProfileTest {
     }
 
     @Test
-    fun `invites the help command on an empty Home in upper case`() {
-        assertEquals("TYPE HELP TO LIST THE COMMANDS", profile.formatHelpInvitation())
+    fun `writes the welcome lines on an empty Home in upper case`() {
+        assertEquals(
+            listOf(
+                "TYPE AN APP NAME TO LAUNCH",
+                "TYPE HELP FOR COMMANDS · SETTINGS TO CUSTOMIZE",
+                "TYPE PIN <APP> TO KEEP FAVOURITES ON HOME",
+            ),
+            profile.formatWelcomeLines(),
+        )
+    }
+
+    @Test
+    fun `invites setting the default home app in upper case`() {
+        assertEquals(
+            "NOT DEFAULT HOME · TAP OR TYPE HOME TO SET",
+            profile.formatDefaultLauncherInvitation(),
+        )
     }
 
     @Test

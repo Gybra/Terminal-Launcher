@@ -22,6 +22,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -265,6 +267,25 @@ class SettingsViewModelTest {
 
             assertEquals("oreste", viewModel.uiState.value.username)
             assertEquals(SettingsEntry.STORAGE_ERROR.label, viewModel.uiState.value.storageError)
+        }
+
+    @Test
+    fun `refreshes default launcher state and keeps it across preference updates`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val repository = FakePreferencesRepository()
+            val viewModel = SettingsViewModel(repository, deviceLock)
+            advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isDefaultLauncher)
+
+            viewModel.refreshDefaultLauncher(isDefault = true)
+            assertTrue(viewModel.uiState.value.isDefaultLauncher)
+
+            repository.emit(LauncherPreferences(showClock = false))
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.isDefaultLauncher)
+
+            viewModel.refreshDefaultLauncher(isDefault = false)
+            assertFalse(viewModel.uiState.value.isDefaultLauncher)
         }
 
     private class FakePreferencesRepository(

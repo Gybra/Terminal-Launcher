@@ -249,7 +249,22 @@ class UnixShellProfileTest {
     }
 
     @Test
-    fun `invites the help command on an empty Home`() {
-        assertEquals("type help to list the commands", profile.formatHelpInvitation())
+    fun `writes the welcome lines on an empty Home`() {
+        assertEquals(
+            listOf(
+                "type an app name to launch",
+                "type help for commands · settings to customize",
+                "type pin <app> to keep favourites on home",
+            ),
+            profile.formatWelcomeLines(),
+        )
+    }
+
+    @Test
+    fun `invites setting the default home app`() {
+        assertEquals(
+            "not default home · tap or type home to set",
+            profile.formatDefaultLauncherInvitation(),
+        )
     }
 }

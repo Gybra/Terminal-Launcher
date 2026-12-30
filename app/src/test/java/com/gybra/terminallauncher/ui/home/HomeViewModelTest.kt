@@ -82,7 +82,7 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            unixHomeState(apps = listOf(apps[1]), helpInvitation = null),
+            unixHomeState(apps = listOf(apps[1]), welcomeLines = emptyList()),
             viewModel.uiState.value,
         )
     }
@@ -139,7 +139,7 @@ class HomeViewModelTest {
         )
         advanceUntilIdle()
 
-        assertEquals(unixHomeState(apps = listOf(app), helpInvitation = null), viewModel.uiState.value)
+        assertEquals(unixHomeState(apps = listOf(app), welcomeLines = emptyList()), viewModel.uiState.value)
     }
 
     @Test
@@ -211,7 +211,7 @@ class HomeViewModelTest {
                     hostname = "phone",
                     location = LauncherLocation.HOME,
                 ),
-                helpInvitation = HELP_INVITATION,
+                welcomeLines = WELCOME_LINES,
                 statusClock = null,
             ),
             viewModel.uiState.value,
@@ -752,12 +752,12 @@ class HomeViewModelTest {
             startCollecting(viewModel)
             advanceUntilIdle()
 
-            assertEquals(HELP_INVITATION, viewModel.uiState.value.helpInvitation)
+            assertEquals(WELCOME_LINES, viewModel.uiState.value.welcomeLines)
 
             preferencesRepository.emit(LauncherPreferences(shellType = ShellType.DOS))
             advanceUntilIdle()
 
-            assertEquals("TYPE HELP TO LIST THE COMMANDS", viewModel.uiState.value.helpInvitation)
+            assertEquals(DosShellProfile.formatWelcomeLines(), viewModel.uiState.value.welcomeLines)
         }
 
     @Test
@@ -779,20 +779,21 @@ class HomeViewModelTest {
                 LauncherPreferences(pinnedPackages = setOf(mail.packageName)),
             )
             advanceUntilIdle()
-            assertNull(viewModel.uiState.value.helpInvitation)
+            assertEquals(emptyList<String>(), viewModel.uiState.value.welcomeLines)
 
             preferencesRepository.emit(LauncherPreferences(pinnedShortcuts = listOf(inbox)))
             advanceUntilIdle()
-            assertNull(viewModel.uiState.value.helpInvitation)
+            assertEquals(emptyList<String>(), viewModel.uiState.value.welcomeLines)
 
             preferencesRepository.emit(LauncherPreferences())
             advanceUntilIdle()
             viewModel.type("telegram")
             advanceUntilIdle()
+            assertEquals(emptyList<String>(), viewModel.uiState.value.welcomeLines)
             viewModel.submitPrompt()
             advanceUntilIdle()
 
-            assertNull(viewModel.uiState.value.helpInvitation)
+            assertEquals(emptyList<String>(), viewModel.uiState.value.welcomeLines)
         }
 
     @Test
@@ -814,14 +815,57 @@ class HomeViewModelTest {
             advanceUntilIdle()
             viewModel.submitPrompt()
             advanceUntilIdle()
-            assertNull(viewModel.uiState.value.helpInvitation)
+            assertEquals(emptyList<String>(), viewModel.uiState.value.welcomeLines)
 
             viewModel.type("clear")
             advanceUntilIdle()
             viewModel.submitPrompt()
             advanceUntilIdle()
 
-            assertEquals(HELP_INVITATION, viewModel.uiState.value.helpInvitation)
+            assertEquals(WELCOME_LINES, viewModel.uiState.value.welcomeLines)
+        }
+
+    @Test
+    fun `invites setting default home while not default even with pinned apps and hides once default`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val preferencesRepository = RecordingPreferencesRepository()
+            val viewModel = HomeViewModel(
+                appRepository = FakeAppRepository(apps = listOf(mail)),
+                preferencesRepository = preferencesRepository,
+                batteryRepository = FakeBatteryRepository(status = null),
+                launcherClock = FakeLauncherClock(),
+                commandExecutor = commandExecutor(),
+                packageMonitor = FakePackageMonitor(),
+            )
+            startCollecting(viewModel)
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.defaultLauncherInvitation)
+
+            preferencesRepository.emit(
+                LauncherPreferences(pinnedPackages = setOf(mail.packageName)),
+            )
+            viewModel.refreshDefaultLauncher(isDefault = false)
+            advanceUntilIdle()
+            assertEquals(
+                UnixShellProfile.formatDefaultLauncherInvitation(),
+                viewModel.uiState.value.defaultLauncherInvitation,
+            )
+
+            preferencesRepository.emit(
+                LauncherPreferences(
+                    shellType = ShellType.DOS,
+                    pinnedPackages = setOf(mail.packageName),
+                ),
+            )
+            advanceUntilIdle()
+            assertEquals(
+                DosShellProfile.formatDefaultLauncherInvitation(),
+                viewModel.uiState.value.defaultLauncherInvitation,
+            )
+
+            viewModel.refreshDefaultLauncher(isDefault = true)
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.defaultLauncherInvitation)
         }
 
     @Test
@@ -1570,12 +1614,12 @@ class HomeViewModelTest {
 
     private fun unixHomeState(
         apps: List<InstalledApp> = emptyList(),
-        helpInvitation: String? = HELP_INVITATION,
+        welcomeLines: List<String> = WELCOME_LINES,
     ): HomeUiState = HomeUiState(
         shellProfile = UnixShellProfile,
         shellContext = defaultShellContext(),
         apps = apps,
-        helpInvitation = helpInvitation,
+        welcomeLines = welcomeLines,
         statusClock = "22:10",
     )
 
@@ -1632,5 +1676,5 @@ class HomeViewModelTest {
 
 }
 
-/** The line an empty Home reads, which the Unix profile writes as it is. */
-private const val HELP_INVITATION = "type help to list the commands"
+/** The welcome lines an empty Home reads, which the Unix profile writes as they are. */
+private val WELCOME_LINES: List<String> = UnixShellProfile.formatWelcomeLines()

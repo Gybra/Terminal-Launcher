@@ -166,6 +166,11 @@ public class SettingsViewModel(
         )
     }
 
+    /** Updates whether Android currently resolves Home to this launcher. */
+    public fun refreshDefaultLauncher(isDefault: Boolean) {
+        mutableUiState.value = mutableUiState.value.copy(isDefaultLauncher = isDefault)
+    }
+
     /** Stores [username] as a prompt token, so what is typed can always be written in a prompt. */
     public fun setUsername(username: String) {
         val token = username.asPromptToken()
@@ -259,6 +264,7 @@ public class SettingsViewModel(
         disclosureOffered = true
         mutableUiState.value = preferences.toUiState().copy(
             storageError = storageError,
+            isDefaultLauncher = current.isDefaultLauncher,
             notificationAccess = current.notificationAccess,
             accessibilityDisclosureVisible = current.accessibilityDisclosureVisible || offerDisclosure,
             savingAccessibilityConsent = current.savingAccessibilityConsent,

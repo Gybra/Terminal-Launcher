@@ -175,6 +175,7 @@ private fun AppearanceRows(state: SettingsUiState, actions: SettingsActions) {
 
 @Composable
 private fun HomeScreenRows(state: SettingsUiState, actions: SettingsActions) {
+    DefaultLauncherRow(state = state, onOpenSettings = actions.openHomeSettings)
     ToggleRow(state, SettingsEntry.SHOW_CLOCK, state.showClock, actions.setShowClock)
     ToggleRow(state, SettingsEntry.SHOW_BATTERY, state.showBattery, actions.setShowBattery)
     ToggleRow(state, SettingsEntry.IMMERSIVE_MODE, state.immersiveMode, actions.setImmersiveMode)

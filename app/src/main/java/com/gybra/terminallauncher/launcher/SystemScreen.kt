@@ -15,6 +15,9 @@ public sealed interface SystemScreen {
     /** The Bluetooth settings. */
     public object BluetoothSettings : SystemScreen
 
+    /** The Android default Home app settings. */
+    public object HomeSettings : SystemScreen
+
     /** The Android details of [packageName], where its permissions and storage live. */
     public data class ApplicationDetails(public val packageName: String) : SystemScreen
 

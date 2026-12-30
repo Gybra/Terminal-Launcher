@@ -450,6 +450,25 @@ class SettingsScreenTest {
         assertTrue(harness.wentBack)
     }
 
+    @Test
+    fun `shows default launcher action when not default and active status when default`() {
+        val harness = SettingsHarness(defaultState().copy(isDefaultLauncher = false))
+        composeRule.setContent { harness.Content() }
+
+        tap(SettingsSection.HOME_SCREEN.entry.key)
+        scrollTo(hasText(label(SettingsEntry.DEFAULT_LAUNCHER_SETTINGS)))
+        composeRule.onNodeWithText(label(SettingsEntry.DEFAULT_LAUNCHER_SETTINGS)).performClick()
+        assertTrue(harness.openedHomeSettings)
+
+        harness.state = harness.state.copy(isDefaultLauncher = true)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(label(SettingsEntry.DEFAULT_LAUNCHER_SETTINGS)).assertDoesNotExist()
+        composeRule.onNode(
+            hasText(label(SettingsEntry.DEFAULT_LAUNCHER)) and
+                hasText(label(SettingsEntry.DEFAULT_LAUNCHER_ACTIVE)),
+        ).assertIsDisplayed()
+    }
+
     /**
      * How bright the left edge of the preview prompt is, where its change outline is drawn in the
      * white foreground of the default monochrome colours.
@@ -525,6 +544,7 @@ class SettingsScreenTest {
     ) {
         var state by mutableStateOf(initialState)
         var wentBack = false
+        var openedHomeSettings = false
         var openedNotificationAccess = false
 
         @Composable
@@ -546,6 +566,7 @@ class SettingsScreenTest {
                     setBadgeBackground = { state = state.copy(badgeBackground = it) },
                     setBadgeText = { state = state.copy(badgeText = it) },
                     setBadgeSize = { state = state.copy(badgeSize = it) },
+                    openHomeSettings = { openedHomeSettings = true },
                     openNotificationAccess = { openedNotificationAccess = true },
                 ),
                 onBack = { wentBack = true },
