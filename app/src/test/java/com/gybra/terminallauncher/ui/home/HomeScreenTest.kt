@@ -961,13 +961,14 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `writes the empty Home line the shell wrote, above the prompt`() {
+    fun `writes the empty Home welcome lines the shell wrote, above the prompt`() {
+        val welcome = DosShellProfile.formatWelcomeLines()
         composeRule.setContent {
             HomeScreen(
                 state = HomeUiState(
                     shellProfile = DosShellProfile,
                     shellContext = defaultShellContext(),
-                    helpInvitation = "TYPE HELP TO LIST THE COMMANDS",
+                    welcomeLines = welcome,
                 ),
                 onAppClick = {},
                 onShortcutClick = {},
@@ -976,7 +977,32 @@ class HomeScreenTest {
             )
         }
 
-        composeRule.onNodeWithText("TYPE HELP TO LIST THE COMMANDS").assertIsDisplayed()
+        welcome.forEach { line ->
+            composeRule.onNodeWithText(line).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `opens home settings when the default launcher invitation is tapped`() {
+        val invitation = UnixShellProfile.formatDefaultLauncherInvitation()
+        var opened = false
+        composeRule.setContent {
+            HomeScreen(
+                state = HomeUiState(
+                    shellProfile = UnixShellProfile,
+                    shellContext = defaultShellContext(),
+                    defaultLauncherInvitation = invitation,
+                ),
+                onAppClick = {},
+                onShortcutClick = {},
+                onLockScreen = {},
+                promptActions = emptyPromptActions(),
+                onOpenHomeSettings = { opened = true },
+            )
+        }
+
+        composeRule.onNodeWithTag(HomeItem.DEFAULT_LAUNCHER_INVITATION.key).performClick()
+        assertTrue(opened)
     }
 
     @Test

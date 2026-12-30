@@ -249,11 +249,6 @@ class UnixShellProfileTest {
     }
 
     @Test
-    fun `invites the help command on an empty Home`() {
-        assertEquals("type help to list the commands", profile.formatHelpInvitation())
-    }
-
-    @Test
     fun `writes the welcome lines on an empty Home`() {
         assertEquals(
             listOf(

@@ -2,6 +2,7 @@ package com.gybra.terminallauncher.ui.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -43,6 +44,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.gybra.terminallauncher.launcher.InstalledApp
 import com.gybra.terminallauncher.launcher.AppShortcut
@@ -66,6 +68,7 @@ public fun HomeScreen(
     onExpandNotifications: () -> Unit = {},
     onExpandQuickSettings: () -> Unit = {},
     onOpenOverview: () -> Unit = {},
+    onOpenHomeSettings: () -> Unit = {},
 ) {
     val colors = LocalTerminalColors.current
     val promptFocus = remember { FocusRequester() }
@@ -117,10 +120,14 @@ public fun HomeScreen(
                 .testTag(TestTag.HOME_LIST.tag),
             verticalArrangement = Arrangement.Bottom,
         ) {
-            helpInvitation(line = state.helpInvitation)
+            welcomeLines(lines = state.welcomeLines)
             pinnedItems(state = state, rowActions = rowActions)
             terminalHistory(state = state, rowActions = rowActions)
             searchResults(state = state, rowActions = rowActions)
+            defaultLauncherInvitation(
+                line = state.defaultLauncherInvitation,
+                onClick = onOpenHomeSettings,
+            )
         }
         Prompt(
             prompt = state.shellProfile.prompt(state.shellContext),
@@ -200,7 +207,9 @@ private data class SwipeEnd(val position: Offset, val isSystem: Boolean)
  */
 private val HomeUiState.rowCount: Int
     get() = apps.size + shortcuts.size + history.size + searchResults.size +
-        (if (helpInvitation == null) 0 else 1) + pinnedSection.rowCount + searchSection.rowCount
+        (if (welcomeLines.isEmpty()) 0 else 1) +
+        (if (defaultLauncherInvitation == null) 0 else 1) +
+        pinnedSection.rowCount + searchSection.rowCount
 
 /** The lines the shell frames the pinned rows with, and none at all when Home holds none. */
 private val HomeUiState.pinnedSection: SectionLines
@@ -222,11 +231,32 @@ private val HomeUiState.searchSection: SectionLines
 private val SectionLines.rowCount: Int
     get() = listOf(above, below).count(List<String>::isNotEmpty)
 
-/** Writes the line an empty Home reads, which the shell wrote and nothing here can start. */
-private fun LazyListScope.helpInvitation(line: String?) {
+/** Writes the welcome lines an empty Home reads, which the shell wrote and nothing here starts. */
+private fun LazyListScope.welcomeLines(lines: List<String>) {
+    if (lines.isNotEmpty()) {
+        item(key = HomeItem.WELCOME.key) {
+            Column {
+                lines.forEach { line -> TerminalLine(text = line) }
+            }
+        }
+    }
+}
+
+/** Writes the tappable invitation shown while this launcher is not Android's default Home app. */
+private fun LazyListScope.defaultLauncherInvitation(line: String?, onClick: () -> Unit) {
     if (line != null) {
-        item(key = HomeItem.HELP_INVITATION.key) {
-            TerminalLine(text = line)
+        item(key = HomeItem.DEFAULT_LAUNCHER_INVITATION.key) {
+            val colors = LocalTerminalColors.current
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .testTag(HomeItem.DEFAULT_LAUNCHER_INVITATION.key),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(text = line, style = terminalTextStyle(colors.foreground))
+            }
         }
     }
 }

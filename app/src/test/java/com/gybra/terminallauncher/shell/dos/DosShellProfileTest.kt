@@ -180,11 +180,6 @@ class DosShellProfileTest {
     }
 
     @Test
-    fun `invites the help command on an empty Home in upper case`() {
-        assertEquals("TYPE HELP TO LIST THE COMMANDS", profile.formatHelpInvitation())
-    }
-
-    @Test
     fun `writes the welcome lines on an empty Home in upper case`() {
         assertEquals(
             listOf(

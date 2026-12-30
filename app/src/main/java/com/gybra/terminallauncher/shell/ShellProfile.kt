@@ -105,13 +105,6 @@ public interface ShellProfile {
             .joinToString(separator = " ")
 
     /**
-     * Writes the line an empty Home reads, naming the command that lists the others, so a Home
-     * with nothing pinned and nothing printed still says that commands exist.
-     */
-    public fun formatHelpInvitation(): String =
-        formatMessage("type ${aliasFor(Command.HELP)} to list the commands")
-
-    /**
      * Writes the short welcome lines an empty Home reads, guiding a first-time user to launch
      * applications, list commands, open settings, and pin favourites.
      */
