@@ -36,7 +36,9 @@ import com.gybra.terminallauncher.launcher.PackageManagerAppRepository
 import com.gybra.terminallauncher.launcher.SystemBatteryRepository
 import com.gybra.terminallauncher.launcher.LauncherAppsShortcutRepository
 import com.gybra.terminallauncher.launcher.ShortcutLauncher
+import com.gybra.terminallauncher.launcher.SystemScreen
 import com.gybra.terminallauncher.launcher.SystemScreenLauncher
+import com.gybra.terminallauncher.launcher.isDefaultLauncher
 import com.gybra.terminallauncher.launcher.SystemTorch
 import com.gybra.terminallauncher.launcher.SystemLauncherClock
 import com.gybra.terminallauncher.preferences.DataStorePreferencesRepository
@@ -129,6 +131,9 @@ public class MainActivity : ComponentActivity() {
             val terminalColors = settingsState.terminalTheme.colors(isSystemInDarkTheme())
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 settingsViewModel.refreshDeviceLock()
+                val defaultLauncher = isDefaultLauncher(packageManager, packageName)
+                homeViewModel.refreshDefaultLauncher(defaultLauncher)
+                settingsViewModel.refreshDefaultLauncher(defaultLauncher)
                 val enabled = NotificationManagerCompat
                     .getEnabledListenerPackages(this@MainActivity).contains(packageName)
                 if (!enabled) {
@@ -145,7 +150,7 @@ public class MainActivity : ComponentActivity() {
             LauncherApp(
                 homeState = homeState,
                 settingsState = settingsState,
-                settingsActions = settingsActions(settingsViewModel),
+                settingsActions = settingsActions(settingsViewModel, systemScreenLauncher),
                 promptActions = promptActions(homeViewModel),
                 submittedActions = homeViewModel.submittedActions,
                 onLaunchApp = appLauncher::launch,
@@ -175,7 +180,10 @@ public class MainActivity : ComponentActivity() {
         writeShortcutCommand = viewModel::writeShortcutCommand,
     )
 
-    private fun settingsActions(viewModel: SettingsViewModel): SettingsActions = SettingsActions(
+    private fun settingsActions(
+        viewModel: SettingsViewModel,
+        systemScreenLauncher: SystemScreenLauncher,
+    ): SettingsActions = SettingsActions(
         selectShell = viewModel::selectShell,
         selectTheme = viewModel::selectTheme,
         setShowClock = viewModel::setShowClock,
@@ -192,6 +200,7 @@ public class MainActivity : ComponentActivity() {
         setBadgeBackground = viewModel::setBadgeBackground,
         setBadgeText = viewModel::setBadgeText,
         setBadgeSize = viewModel::setBadgeSize,
+        openHomeSettings = { systemScreenLauncher.open(SystemScreen.HomeSettings) },
         openNotificationAccess = {
             try {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))

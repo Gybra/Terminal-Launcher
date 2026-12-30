@@ -51,6 +51,13 @@ public enum class SettingsEntry(
         "Hides the android status and navigation bars",
         summary = "immersive",
     ),
+    DEFAULT_LAUNCHER(
+        "default-launcher",
+        "Default launcher",
+        "Make terminal launcher your android home screen",
+    ),
+    DEFAULT_LAUNCHER_ACTIVE("default-launcher-active", "active"),
+    DEFAULT_LAUNCHER_SETTINGS("default-launcher-settings", "< android settings"),
     DOUBLE_TAP_TO_LOCK(
         "double-tap-to-lock",
         "Double tap to lock",
