@@ -131,7 +131,7 @@ public class MainActivity : ComponentActivity() {
             val terminalColors = settingsState.terminalTheme.colors(isSystemInDarkTheme())
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 settingsViewModel.refreshDeviceLock()
-                val defaultLauncher = isDefaultLauncher(packageManager, packageName)
+                val defaultLauncher = isDefaultLauncher(this@MainActivity)
                 homeViewModel.refreshDefaultLauncher(defaultLauncher)
                 settingsViewModel.refreshDefaultLauncher(defaultLauncher)
                 val enabled = NotificationManagerCompat
