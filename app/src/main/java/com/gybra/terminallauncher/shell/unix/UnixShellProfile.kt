@@ -67,6 +67,7 @@ public object UnixShellProfile : ShellProfile {
         Command.ANDROID_SETTINGS -> "android"
         Command.WIFI_SETTINGS -> "wifi"
         Command.BLUETOOTH_SETTINGS -> "bluetooth"
+        Command.HOME_SETTINGS -> "home"
         Command.RESTART -> "restart"
     }
 

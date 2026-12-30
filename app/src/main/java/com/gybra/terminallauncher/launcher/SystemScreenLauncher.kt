@@ -27,6 +27,7 @@ public class SystemScreenLauncher(
         SystemScreen.AndroidSettings -> Intent(Settings.ACTION_SETTINGS)
         SystemScreen.WifiSettings -> Intent(Settings.ACTION_WIFI_SETTINGS)
         SystemScreen.BluetoothSettings -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+        SystemScreen.HomeSettings -> Intent(Settings.ACTION_HOME_SETTINGS)
         is SystemScreen.ApplicationDetails -> Intent(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             packageName.toPackageUri(),

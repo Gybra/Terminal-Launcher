@@ -16,5 +16,6 @@ public enum class Command {
     ANDROID_SETTINGS,
     WIFI_SETTINGS,
     BLUETOOTH_SETTINGS,
+    HOME_SETTINGS,
     RESTART,
 }

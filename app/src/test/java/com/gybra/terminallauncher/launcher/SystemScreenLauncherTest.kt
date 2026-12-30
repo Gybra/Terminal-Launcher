@@ -28,6 +28,7 @@ class SystemScreenLauncherTest {
         assertOpens(SystemScreen.AndroidSettings, Settings.ACTION_SETTINGS)
         assertOpens(SystemScreen.WifiSettings, Settings.ACTION_WIFI_SETTINGS)
         assertOpens(SystemScreen.BluetoothSettings, Settings.ACTION_BLUETOOTH_SETTINGS)
+        assertOpens(SystemScreen.HomeSettings, Settings.ACTION_HOME_SETTINGS)
     }
 
     @Test

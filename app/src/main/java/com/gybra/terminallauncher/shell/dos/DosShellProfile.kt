@@ -60,6 +60,7 @@ public object DosShellProfile : ShellProfile {
         Command.ANDROID_SETTINGS -> "ANDROID"
         Command.WIFI_SETTINGS -> "WIFI"
         Command.BLUETOOTH_SETTINGS -> "BLUETOOTH"
+        Command.HOME_SETTINGS -> "HOME"
         Command.RESTART -> "RESTART"
     }
 
