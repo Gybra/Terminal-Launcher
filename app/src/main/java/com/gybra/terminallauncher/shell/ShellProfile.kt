@@ -111,6 +111,23 @@ public interface ShellProfile {
     public fun formatHelpInvitation(): String =
         formatMessage("type ${aliasFor(Command.HELP)} to list the commands")
 
+    /**
+     * Writes the short welcome lines an empty Home reads, guiding a first-time user to launch
+     * applications, list commands, open settings, and pin favourites.
+     */
+    public fun formatWelcomeLines(): List<String> = listOf(
+        formatMessage("type an app name to launch"),
+        formatMessage("type ${aliasFor(Command.HELP)} for commands · ${aliasFor(Command.SETTINGS)} to customize"),
+        formatMessage("type ${aliasFor(Command.PIN)} <app> to keep favourites on home"),
+    )
+
+    /**
+     * Writes the line shown on Home while this launcher is not Android's default Home app, naming
+     * the command that opens Android's Home selector.
+     */
+    public fun formatDefaultLauncherInvitation(): String =
+        formatMessage("not default home · tap or type ${aliasFor(Command.HOME_SETTINGS)} to set")
+
     /** Writes the battery part of the line Home keeps above everything else. */
     public fun formatBattery(battery: BatteryStatus): String = formatMessage(
         "${battery.percentage}%" + if (battery.charging) " charging" else "",
