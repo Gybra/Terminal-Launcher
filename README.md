@@ -61,13 +61,9 @@ Anything that is not a registered command is treated as a search. Command names 
 
 How each command behaves, and why, is documented in the [design notes](docs/design.md).
 
-## Install
+## Build and install
 
-Install from [Google Play](https://play.google.com/store/apps/details?id=com.gybra.terminallauncher), or build from source.
-
-### Build from source
-
-Prerequisites:
+Install from [Google Play](https://play.google.com/store/apps/details?id=com.gybra.terminallauncher), or build from source. Prerequisites:
 
 - JDK 17;
 - Android SDK command-line tools;
