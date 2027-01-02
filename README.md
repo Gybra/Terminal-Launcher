@@ -5,6 +5,7 @@
 **Android reduced to a prompt.**
 
 [![CI](https://github.com/Gybra/Terminal-Launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/Gybra/Terminal-Launcher/actions/workflows/ci.yml)
+[![Google Play](https://img.shields.io/badge/Google%20Play-Download-414141?logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=com.gybra.terminallauncher)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Min SDK](https://img.shields.io/badge/min%20SDK-28-brightgreen.svg)](#build-and-install)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7F52FF.svg)](https://kotlinlang.org)
@@ -60,9 +61,13 @@ Anything that is not a registered command is treated as a search. Command names 
 
 How each command behaves, and why, is documented in the [design notes](docs/design.md).
 
-## Build and install
+## Install
 
-There is no published release yet, so the launcher is built from source. Prerequisites:
+Install from [Google Play](https://play.google.com/store/apps/details?id=com.gybra.terminallauncher), or build from source.
+
+### Build from source
+
+Prerequisites:
 
 - JDK 17;
 - Android SDK command-line tools;
