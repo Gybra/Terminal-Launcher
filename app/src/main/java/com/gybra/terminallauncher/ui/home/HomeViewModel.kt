@@ -214,9 +214,9 @@ public class HomeViewModel(
         if (submittedInput.isBlank()) {
             return
         }
+        val state = uiState.value
         clearPrompt()
         viewModelScope.launch {
-            val state = uiState.value
             val result = commandExecutor.execute(
                 input = submittedInput,
                 shellProfile = state.shellProfile,
