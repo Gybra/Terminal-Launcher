@@ -17,6 +17,7 @@ import com.gybra.terminallauncher.launcher.FakeBatteryRepository
 import com.gybra.terminallauncher.launcher.FakeLauncherClock
 import com.gybra.terminallauncher.launcher.InstalledApp
 import com.gybra.terminallauncher.launcher.AppShortcut
+import com.gybra.terminallauncher.launcher.AppUsage
 import com.gybra.terminallauncher.launcher.SystemScreen
 import com.gybra.terminallauncher.launcher.FakePackageMonitor
 import com.gybra.terminallauncher.launcher.LauncherClock
@@ -51,6 +52,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
@@ -898,6 +900,103 @@ class HomeViewModelTest {
             } finally {
                 Dispatchers.setMain(mainDispatcherRule.dispatcher)
             }
+        }
+
+    @Test
+    fun `shows review invitation only for engaged default-home users and hides on dismiss`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val preferencesRepository = RecordingPreferencesRepository()
+            val viewModel = HomeViewModel(
+                appRepository = FakeAppRepository(apps = listOf(mail)),
+                preferencesRepository = preferencesRepository,
+                batteryRepository = FakeBatteryRepository(status = null),
+                launcherClock = FakeLauncherClock(),
+                commandExecutor = commandExecutor(),
+                packageMonitor = FakePackageMonitor(),
+            )
+            startCollecting(viewModel)
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
+
+            preferencesRepository.emit(
+                LauncherPreferences(
+                    usage = mapOf(mail.packageName to AppUsage(launchCount = 14)),
+                ),
+            )
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
+
+            preferencesRepository.emit(
+                LauncherPreferences(
+                    usage = mapOf(
+                        mail.packageName to AppUsage(launchCount = 8),
+                        "org.example.browser" to AppUsage(launchCount = 7),
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+            assertEquals(UnixShellProfile.formatReviewInvitation(), viewModel.uiState.value.reviewInvitation)
+
+            preferencesRepository.emit(
+                LauncherPreferences(
+                    usage = mapOf(mail.packageName to AppUsage(launchCount = 20)),
+                    reviewPromptDismissed = true,
+                ),
+            )
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
+
+            preferencesRepository.emit(
+                LauncherPreferences(
+                    usage = mapOf(mail.packageName to AppUsage(launchCount = 15)),
+                ),
+            )
+            advanceUntilIdle()
+            assertEquals(UnixShellProfile.formatReviewInvitation(), viewModel.uiState.value.reviewInvitation)
+
+            viewModel.refreshDefaultLauncher(isDefault = false)
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
+
+            viewModel.refreshDefaultLauncher(isDefault = true)
+            viewModel.type("mail")
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
+
+            viewModel.clearPrompt()
+            advanceUntilIdle()
+            assertEquals(UnixShellProfile.formatReviewInvitation(), viewModel.uiState.value.reviewInvitation)
+
+            viewModel.dismissReviewPrompt()
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
+            assertTrue("dismissReviewPrompt()" in preferencesRepository.writes)
+        }
+
+    @Test
+    fun `keeps review invitation hidden for the session when persistence fails`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val preferencesRepository = RecordingPreferencesRepository(
+                initialPreferences = LauncherPreferences(
+                    usage = mapOf(mail.packageName to AppUsage(launchCount = 15)),
+                ),
+                writeFailure = IOException("disk full"),
+            )
+            val viewModel = HomeViewModel(
+                appRepository = FakeAppRepository(apps = listOf(mail)),
+                preferencesRepository = preferencesRepository,
+                batteryRepository = FakeBatteryRepository(status = null),
+                launcherClock = FakeLauncherClock(),
+                commandExecutor = commandExecutor(),
+                packageMonitor = FakePackageMonitor(),
+            )
+            startCollecting(viewModel)
+            advanceUntilIdle()
+            assertEquals(UnixShellProfile.formatReviewInvitation(), viewModel.uiState.value.reviewInvitation)
+
+            viewModel.dismissReviewPrompt()
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
         }
 
     @Test

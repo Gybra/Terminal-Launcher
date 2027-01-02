@@ -25,7 +25,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -415,6 +417,15 @@ class DataStorePreferencesRepositoryTest {
 
         assertEquals(PromptSymbol.DOLLAR, preferences.promptSymbol)
         assertEquals(DosDrive.C, preferences.dosDrive)
+    }
+
+    @Test
+    fun `persists review prompt dismissal`() = runTest {
+        val repository = DataStorePreferencesRepository(FakePreferencesDataStore())
+
+        assertFalse(repository.preferences.first().reviewPromptDismissed)
+        repository.dismissReviewPrompt()
+        assertTrue(repository.preferences.first().reviewPromptDismissed)
     }
 
     private companion object {

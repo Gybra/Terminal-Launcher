@@ -10,6 +10,7 @@ import com.gybra.terminallauncher.command.ShortcutsCommand
 import com.gybra.terminallauncher.command.rejectAppQuery
 import com.gybra.terminallauncher.launcher.AppRepository
 import com.gybra.terminallauncher.launcher.AppShortcut
+import com.gybra.terminallauncher.launcher.AppUsage
 import com.gybra.terminallauncher.launcher.BatteryRepository
 import com.gybra.terminallauncher.launcher.BatteryStatus
 import com.gybra.terminallauncher.launcher.InstalledApp
@@ -54,6 +55,7 @@ public class HomeViewModel(
     private val history = MutableStateFlow<List<TerminalEntry>>(emptyList())
     private val heldApplication = MutableStateFlow<HeldApplication?>(null)
     private val defaultLauncher = MutableStateFlow(true)
+    private val reviewDismissedLocally = MutableStateFlow(false)
     private val submittedActionRequests = Channel<SubmittedAction>(capacity = Channel.BUFFERED)
 
     /** Actions the composition root performs after a submitted line, each delivered once. */
@@ -101,7 +103,8 @@ public class HomeViewModel(
         heldApplication,
         notificationCounts,
         defaultLauncher,
-    ) { state, held, counts, isDefault ->
+        reviewDismissedLocally,
+    ) { state, held, counts, isDefault, dismissedLocally ->
         state.copy(
             holdChoices = choicesFor(held?.app, state),
             holdRowKey = held?.rowKey,
@@ -109,6 +112,7 @@ public class HomeViewModel(
             defaultLauncherInvitation = state.shellProfile
                 .formatDefaultLauncherInvitation()
                 .takeIf { !isDefault },
+            reviewInvitation = state.reviewInvitation.takeIf { isDefault && !dismissedLocally },
         )
     }.stateIn(
         scope = viewModelScope,
@@ -129,6 +133,18 @@ public class HomeViewModel(
     /** Updates whether Android currently resolves Home to this launcher. */
     public fun refreshDefaultLauncher(isDefault: Boolean) {
         defaultLauncher.value = isDefault
+    }
+
+    /** Hides the one-time review prompt immediately and persists the dismissal. */
+    public fun dismissReviewPrompt() {
+        reviewDismissedLocally.value = true
+        viewModelScope.launch {
+            try {
+                preferencesRepository.dismissReviewPrompt()
+            } catch (_: IOException) {
+                // Keep the prompt hidden for this session even if persistence fails.
+            }
+        }
     }
 
     public fun updatePromptValue(value: PromptState) {
@@ -388,6 +404,11 @@ public class HomeViewModel(
             } else {
                 emptyList()
             },
+            reviewInvitation = shellProfile.formatReviewInvitation().takeIf {
+                !preferences.reviewPromptDismissed &&
+                    prompt.input.isBlank() &&
+                    preferences.usage.values.sumOf(AppUsage::launchCount) >= MIN_LAUNCHES_FOR_REVIEW
+            },
             statusClock = deviceStatus.clockText
                 .takeIf { preferences.showClock && it.isNotEmpty() },
             statusBattery = deviceStatus.battery
@@ -409,6 +430,7 @@ public class HomeViewModel(
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
         const val MAX_HISTORY_ENTRIES = 20
+        const val MIN_LAUNCHES_FOR_REVIEW = 15
     }
 }
 

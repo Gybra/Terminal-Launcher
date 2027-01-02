@@ -149,6 +149,12 @@ class RecordingPreferencesRepository(
         }
     }
 
+    override suspend fun dismissReviewPrompt() {
+        write("dismissReviewPrompt()") { preferences ->
+            preferences.copy(reviewPromptDismissed = true)
+        }
+    }
+
     private fun write(call: String, update: (LauncherPreferences) -> LauncherPreferences) {
         writes += call
         writeFailure?.let { failure -> throw failure }

@@ -61,4 +61,7 @@ public interface PreferencesRepository {
 
     /** Counts one launch of [packageName] at [launchedAt], so search can rank it higher. */
     public suspend fun recordLaunch(packageName: String, launchedAt: Long)
+
+    /** Marks the one-time Home review prompt as answered so it is never shown again. */
+    public suspend fun dismissReviewPrompt()
 }

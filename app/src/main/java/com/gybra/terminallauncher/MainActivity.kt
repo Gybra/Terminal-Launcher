@@ -23,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.google.android.play.core.review.ReviewManagerFactory
 import com.gybra.terminallauncher.command.CommandExecutor
 import com.gybra.terminallauncher.command.CommandRegistry
 import com.gybra.terminallauncher.command.launcherCommands
@@ -33,6 +34,7 @@ import com.gybra.terminallauncher.launcher.TerminalApplication
 import com.gybra.terminallauncher.launcher.SystemOverview
 import com.gybra.terminallauncher.launcher.SystemShade
 import com.gybra.terminallauncher.launcher.PackageManagerAppRepository
+import com.gybra.terminallauncher.launcher.PlayReviewRequester
 import com.gybra.terminallauncher.launcher.SystemBatteryRepository
 import com.gybra.terminallauncher.launcher.LauncherAppsShortcutRepository
 import com.gybra.terminallauncher.launcher.ShortcutLauncher
@@ -123,6 +125,7 @@ public class MainActivity : ComponentActivity() {
     ) {
         val systemShade = SystemShade()
         val systemOverview = SystemOverview()
+        val reviewRequester = PlayReviewRequester(ReviewManagerFactory.create(applicationContext))
         setContent {
             val homeViewModel: HomeViewModel = viewModel(factory = viewModelFactory)
             val settingsViewModel: SettingsViewModel = viewModel(factory = viewModelFactory)
@@ -166,6 +169,8 @@ public class MainActivity : ComponentActivity() {
                 onOpenOverview = { settingsViewModel.performAccessibilityAction { systemOverview.open() } },
                 onOpenSystemScreen = systemScreenLauncher::open,
                 onRestartLauncher = ::recreate,
+                onRequestReview = { reviewRequester.requestReview(this@MainActivity) },
+                onDismissReviewPrompt = homeViewModel::dismissReviewPrompt,
             )
         }
     }
@@ -201,6 +206,8 @@ public class MainActivity : ComponentActivity() {
         setBadgeText = viewModel::setBadgeText,
         setBadgeSize = viewModel::setBadgeSize,
         openHomeSettings = { systemScreenLauncher.open(SystemScreen.HomeSettings) },
+        openRateApp = { systemScreenLauncher.open(SystemScreen.RateApp) },
+        openGitHub = { systemScreenLauncher.open(SystemScreen.GitHubRepository) },
         openNotificationAccess = {
             try {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))

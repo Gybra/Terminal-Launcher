@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.gybra.terminallauncher.launcher.InstalledApp
 import com.gybra.terminallauncher.launcher.AppShortcut
 import com.gybra.terminallauncher.theme.BadgeSize
+import com.gybra.terminallauncher.shell.ReviewInvitation
 import com.gybra.terminallauncher.shell.SectionLines
 import com.gybra.terminallauncher.ui.NotificationBadge
 import com.gybra.terminallauncher.ui.StatusLine
@@ -70,6 +72,8 @@ public fun HomeScreen(
     onExpandQuickSettings: () -> Unit = {},
     onOpenOverview: () -> Unit = {},
     onOpenHomeSettings: () -> Unit = {},
+    onRateApp: () -> Unit = {},
+    onDismissReviewPrompt: () -> Unit = {},
 ) {
     val colors = LocalTerminalColors.current
     val promptFocus = remember { FocusRequester() }
@@ -118,6 +122,8 @@ public fun HomeScreen(
             rows = rows,
             rowActions = rowActions,
             onOpenHomeSettings = onOpenHomeSettings,
+            onRateApp = onRateApp,
+            onDismissReviewPrompt = onDismissReviewPrompt,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
         Prompt(
@@ -136,6 +142,8 @@ private fun HomeList(
     rows: LazyListState,
     rowActions: RowActions,
     onOpenHomeSettings: () -> Unit,
+    onRateApp: () -> Unit,
+    onDismissReviewPrompt: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -148,6 +156,11 @@ private fun HomeList(
         terminalHistory(state = state, rowActions = rowActions)
         searchResults(state = state, rowActions = rowActions)
         defaultLauncherInvitation(line = state.defaultLauncherInvitation, onClick = onOpenHomeSettings)
+        reviewInvitation(
+            invitation = state.reviewInvitation,
+            onRate = onRateApp,
+            onDismiss = onDismissReviewPrompt,
+        )
     }
 }
 
@@ -221,6 +234,7 @@ private val HomeUiState.rowCount: Int
     get() = apps.size + shortcuts.size + history.size + searchResults.size +
         (if (welcomeLines.isEmpty()) 0 else 1) +
         (if (defaultLauncherInvitation == null) 0 else 1) +
+        (if (reviewInvitation == null) 0 else 1) +
         pinnedSection.rowCount + searchSection.rowCount
 
 /** The lines the shell frames the pinned rows with, and none at all when Home holds none. */
@@ -270,6 +284,49 @@ private fun LazyListScope.defaultLauncherInvitation(line: String?, onClick: () -
                 BasicText(text = line, style = terminalTextStyle(colors.foreground))
             }
         }
+    }
+}
+
+/** Writes the one-time review prompt for engaged users, with separate rate and dismiss actions. */
+private fun LazyListScope.reviewInvitation(
+    invitation: ReviewInvitation?,
+    onRate: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    if (invitation != null) {
+        item(key = HomeItem.REVIEW_INVITATION.key) {
+            val colors = LocalTerminalColors.current
+            Column(modifier = Modifier.fillMaxWidth()) {
+                TerminalLine(text = invitation.message)
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    ReviewAction(
+                        label = invitation.rateLabel,
+                        tag = HomeItem.REVIEW_RATE.key,
+                        color = colors.foreground,
+                        onClick = onRate,
+                    )
+                    ReviewAction(
+                        label = invitation.dismissLabel,
+                        tag = HomeItem.REVIEW_DISMISS.key,
+                        color = colors.secondary,
+                        onClick = onDismiss,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewAction(label: String, tag: String, color: Color, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(text = label, style = terminalTextStyle(color))
     }
 }
 

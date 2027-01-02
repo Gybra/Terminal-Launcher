@@ -469,6 +469,18 @@ class SettingsScreenTest {
         ).assertIsDisplayed()
     }
 
+    @Test
+    fun `forwards rate app and star on github actions from settings`() {
+        val harness = SettingsHarness(defaultState())
+        composeRule.setContent { harness.Content() }
+
+        tapRow(SettingsEntry.RATE_APP)
+        tapRow(SettingsEntry.STAR_GITHUB)
+
+        assertTrue(harness.openedRateApp)
+        assertTrue(harness.openedGitHub)
+    }
+
     /**
      * How bright the left edge of the preview prompt is, where its change outline is drawn in the
      * white foreground of the default monochrome colours.
@@ -545,6 +557,8 @@ class SettingsScreenTest {
         var state by mutableStateOf(initialState)
         var wentBack = false
         var openedHomeSettings = false
+        var openedRateApp = false
+        var openedGitHub = false
         var openedNotificationAccess = false
 
         @Composable
@@ -567,6 +581,8 @@ class SettingsScreenTest {
                     setBadgeText = { state = state.copy(badgeText = it) },
                     setBadgeSize = { state = state.copy(badgeSize = it) },
                     openHomeSettings = { openedHomeSettings = true },
+                    openRateApp = { openedRateApp = true },
+                    openGitHub = { openedGitHub = true },
                     openNotificationAccess = { openedNotificationAccess = true },
                 ),
                 onBack = { wentBack = true },

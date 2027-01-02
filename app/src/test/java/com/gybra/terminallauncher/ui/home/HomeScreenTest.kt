@@ -1006,6 +1006,34 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `writes the review invitation and forwards rate and dismiss taps`() {
+        val invitation = UnixShellProfile.formatReviewInvitation()
+        var rated = false
+        var dismissed = false
+        composeRule.setContent {
+            HomeScreen(
+                state = HomeUiState(
+                    shellProfile = UnixShellProfile,
+                    shellContext = defaultShellContext(),
+                    reviewInvitation = invitation,
+                ),
+                onAppClick = {},
+                onShortcutClick = {},
+                onLockScreen = {},
+                promptActions = emptyPromptActions(),
+                onRateApp = { rated = true },
+                onDismissReviewPrompt = { dismissed = true },
+            )
+        }
+
+        composeRule.onNodeWithText(invitation.message).assertIsDisplayed()
+        composeRule.onNodeWithTag(HomeItem.REVIEW_RATE.key).performClick()
+        composeRule.onNodeWithTag(HomeItem.REVIEW_DISMISS.key).performClick()
+        assertTrue(rated)
+        assertTrue(dismissed)
+    }
+
+    @Test
     fun `starts an application listed in the terminal history when it is tapped`() {
         val app = InstalledApp(packageName = "com.example.mailbox", label = "Mailbox")
         var launched: InstalledApp? = null

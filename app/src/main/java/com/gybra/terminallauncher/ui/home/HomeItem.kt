@@ -7,6 +7,9 @@ package com.gybra.terminallauncher.ui.home
 public enum class HomeItem(public val key: String) {
     WELCOME("welcome"),
     DEFAULT_LAUNCHER_INVITATION("default-launcher-invitation"),
+    REVIEW_INVITATION("review-invitation"),
+    REVIEW_RATE("review-rate"),
+    REVIEW_DISMISS("review-dismiss"),
     PINNED_HEADER("pinned-header"),
     PINNED_FOOTER("pinned-footer"),
     SHORTCUT("shortcut"),

@@ -27,4 +27,5 @@ public data class LauncherPreferences(
     public val aliases: Map<String, String> = emptyMap(),
     public val usage: Map<String, AppUsage> = emptyMap(),
     public val accessibilityConsent: AccessibilityConsent = AccessibilityConsent.UNDECIDED,
+    public val reviewPromptDismissed: Boolean = false,
 )

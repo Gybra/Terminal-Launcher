@@ -267,4 +267,16 @@ class UnixShellProfileTest {
             profile.formatDefaultLauncherInvitation(),
         )
     }
+
+    @Test
+    fun `writes the review invitation in lower case`() {
+        assertEquals(
+            com.gybra.terminallauncher.shell.ReviewInvitation(
+                message = "rate terminal launcher on play",
+                rateLabel = "rate",
+                dismissLabel = "dismiss",
+            ),
+            profile.formatReviewInvitation(),
+        )
+    }
 }

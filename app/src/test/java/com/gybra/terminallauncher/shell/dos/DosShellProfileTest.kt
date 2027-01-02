@@ -200,6 +200,18 @@ class DosShellProfileTest {
     }
 
     @Test
+    fun `writes the review invitation in upper case`() {
+        assertEquals(
+            com.gybra.terminallauncher.shell.ReviewInvitation(
+                message = "RATE TERMINAL LAUNCHER ON PLAY",
+                rateLabel = "RATE",
+                dismissLabel = "DISMISS",
+            ),
+            profile.formatReviewInvitation(),
+        )
+    }
+
+    @Test
     fun `names the pinned section the way DIR names a listed directory`() {
         assertEquals(
             SectionLines(

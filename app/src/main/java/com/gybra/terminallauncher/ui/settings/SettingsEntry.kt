@@ -15,6 +15,8 @@ public enum class SettingsEntry(
     BACK("back", "< back"),
     PREVIEW("preview", "preview"),
     STORAGE_ERROR("storage-error", "Unable to save preferences"),
+    RATE_APP("rate-app", "Rate terminal launcher"),
+    STAR_GITHUB("star-github", "Star on github"),
     PRIVACY_POLICY("privacy-policy", "Privacy policy"),
     APPEARANCE("appearance", "Appearance"),
     HOME_SCREEN("home-screen", "Home screen"),

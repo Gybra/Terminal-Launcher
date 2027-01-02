@@ -3,6 +3,7 @@ package com.gybra.terminallauncher.ui.home
 import com.gybra.terminallauncher.launcher.InstalledApp
 import com.gybra.terminallauncher.launcher.AppShortcut
 import com.gybra.terminallauncher.search.SearchResult
+import com.gybra.terminallauncher.shell.ReviewInvitation
 import com.gybra.terminallauncher.shell.ShellContext
 import com.gybra.terminallauncher.theme.BadgeSize
 import com.gybra.terminallauncher.shell.ShellProfile
@@ -16,6 +17,7 @@ public data class HomeUiState(
     public val history: List<TerminalEntry> = emptyList(),
     public val welcomeLines: List<String> = emptyList(),
     public val defaultLauncherInvitation: String? = null,
+    public val reviewInvitation: ReviewInvitation? = null,
     public val statusClock: String? = null,
     public val statusBattery: String? = null,
     public val prompt: PromptState = PromptState(),

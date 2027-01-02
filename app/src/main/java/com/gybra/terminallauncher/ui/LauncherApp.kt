@@ -51,6 +51,8 @@ public fun LauncherApp(
     onExpandNotifications: () -> Unit = {},
     onExpandQuickSettings: () -> Unit = {},
     onOpenOverview: () -> Unit = {},
+    onRequestReview: () -> Unit = {},
+    onDismissReviewPrompt: () -> Unit = {},
 ) {
     var destination by rememberSubmittedActionDestination(
         submittedActions, onLaunchApp, onOpenSystemScreen, onRestartLauncher,
@@ -95,6 +97,8 @@ public fun LauncherApp(
                 onExpandQuickSettings = onExpandQuickSettings,
                 onOpenOverview = onOpenOverview,
                 onOpenHomeSettings = { releasePrompt(); onOpenSystemScreen(SystemScreen.HomeSettings) },
+                onRateApp = { releasePrompt(); onDismissReviewPrompt(); onRequestReview() },
+                onDismissReviewPrompt = onDismissReviewPrompt,
                 promptActions = promptActions,
             )
         } else if (destination == LauncherDestination.SETTINGS) {
