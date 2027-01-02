@@ -34,6 +34,7 @@ import com.gybra.terminallauncher.shell.PromptSymbol
 import com.gybra.terminallauncher.shell.ShellContext
 import com.gybra.terminallauncher.shell.dos.DosShellProfile
 import com.gybra.terminallauncher.shell.unix.UnixShellProfile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -43,6 +44,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -866,6 +868,36 @@ class HomeViewModelTest {
             viewModel.refreshDefaultLauncher(isDefault = true)
             advanceUntilIdle()
             assertNull(viewModel.uiState.value.defaultLauncherInvitation)
+        }
+
+    @Test
+    fun `launches an unambiguous app when prompt clears eagerly on an unconfined main dispatcher`() =
+        runTest(UnconfinedTestDispatcher()) {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val viewModel = HomeViewModel(
+                    appRepository = FakeAppRepository(apps = listOf(mail)),
+                    preferencesRepository = RecordingPreferencesRepository(),
+                    batteryRepository = FakeBatteryRepository(status = null),
+                    launcherClock = FakeLauncherClock(),
+                    commandExecutor = commandExecutor(),
+                    packageMonitor = FakePackageMonitor(),
+                )
+                val actions = mutableListOf<SubmittedAction>()
+                backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                    viewModel.uiState.collect {}
+                }
+                backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                    viewModel.submittedActions.collect { actions += it }
+                }
+
+                viewModel.type("mail")
+                viewModel.submitPrompt()
+
+                assertEquals(listOf(SubmittedAction.LaunchApp(mail)), actions)
+            } finally {
+                Dispatchers.setMain(mainDispatcherRule.dispatcher)
+            }
         }
 
     @Test
