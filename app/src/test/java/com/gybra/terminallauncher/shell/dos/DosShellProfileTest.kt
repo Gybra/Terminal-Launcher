@@ -203,7 +203,7 @@ class DosShellProfileTest {
     fun `writes the review invitation in upper case`() {
         assertEquals(
             com.gybra.terminallauncher.shell.ReviewInvitation(
-                message = "ENJOYING TERMINAL LAUNCHER?",
+                message = "RATE TERMINAL LAUNCHER ON PLAY",
                 rateLabel = "RATE",
                 dismissLabel = "DISMISS",
             ),

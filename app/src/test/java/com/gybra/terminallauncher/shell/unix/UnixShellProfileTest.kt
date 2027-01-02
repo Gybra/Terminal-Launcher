@@ -272,7 +272,7 @@ class UnixShellProfileTest {
     fun `writes the review invitation in lower case`() {
         assertEquals(
             com.gybra.terminallauncher.shell.ReviewInvitation(
-                message = "enjoying terminal launcher?",
+                message = "rate terminal launcher on play",
                 rateLabel = "rate",
                 dismissLabel = "dismiss",
             ),

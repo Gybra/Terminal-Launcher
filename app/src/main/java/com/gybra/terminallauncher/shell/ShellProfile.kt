@@ -126,7 +126,7 @@ public interface ShellProfile {
      * voice.
      */
     public fun formatReviewInvitation(): ReviewInvitation = ReviewInvitation(
-        message = formatMessage("enjoying terminal launcher?"),
+        message = formatMessage("rate terminal launcher on play"),
         rateLabel = formatMessage("rate"),
         dismissLabel = formatMessage("dismiss"),
     )

@@ -928,6 +928,26 @@ class HomeViewModelTest {
 
             preferencesRepository.emit(
                 LauncherPreferences(
+                    usage = mapOf(
+                        mail.packageName to AppUsage(launchCount = 8),
+                        "org.example.browser" to AppUsage(launchCount = 7),
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+            assertEquals(UnixShellProfile.formatReviewInvitation(), viewModel.uiState.value.reviewInvitation)
+
+            preferencesRepository.emit(
+                LauncherPreferences(
+                    usage = mapOf(mail.packageName to AppUsage(launchCount = 20)),
+                    reviewPromptDismissed = true,
+                ),
+            )
+            advanceUntilIdle()
+            assertNull(viewModel.uiState.value.reviewInvitation)
+
+            preferencesRepository.emit(
+                LauncherPreferences(
                     usage = mapOf(mail.packageName to AppUsage(launchCount = 15)),
                 ),
             )

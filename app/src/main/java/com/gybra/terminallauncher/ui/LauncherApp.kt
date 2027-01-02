@@ -82,8 +82,16 @@ public fun LauncherApp(
         if (destination == LauncherDestination.HOME) {
             HomeScreen(
                 state = homeState,
-                onAppClick = { app -> releasePrompt(); onRowStart(); onLaunchApp(app) },
-                onShortcutClick = { shortcut -> releasePrompt(); onRowStart(); onLaunchShortcut(shortcut) },
+                onAppClick = { app ->
+                    releasePrompt()
+                    onRowStart()
+                    onLaunchApp(app)
+                },
+                onShortcutClick = { shortcut ->
+                    releasePrompt()
+                    onRowStart()
+                    onLaunchShortcut(shortcut)
+                },
                 onLockScreen = onLockScreen,
                 onExpandNotifications = onExpandNotifications,
                 onExpandQuickSettings = onExpandQuickSettings,
