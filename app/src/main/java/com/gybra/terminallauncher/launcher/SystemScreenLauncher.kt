@@ -8,32 +8,56 @@ import android.provider.Settings
 
 /**
  * Opens the system destinations the launcher knows by name. Each one maps to a documented Android
- * action, and a device without that destination is left alone rather than crashed.
+ * action or fixed project URL, and a device without that destination is left alone rather than
+ * crashed.
  */
 public class SystemScreenLauncher(
     private val context: Context,
 ) {
     public fun open(screen: SystemScreen) {
-        try {
-            context.startActivity(screen.toIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: ActivityNotFoundException) {
-            // A device without this destination keeps the prompt working.
-        } catch (_: SecurityException) {
-            // Android may refuse the destination; refusing is not a crash.
+        for (intent in screen.toIntents()) {
+            if (startSafely(intent)) {
+                return
+            }
         }
     }
 
-    private fun SystemScreen.toIntent(): Intent = when (this) {
-        SystemScreen.AndroidSettings -> Intent(Settings.ACTION_SETTINGS)
-        SystemScreen.WifiSettings -> Intent(Settings.ACTION_WIFI_SETTINGS)
-        SystemScreen.BluetoothSettings -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-        SystemScreen.HomeSettings -> Intent(Settings.ACTION_HOME_SETTINGS)
-        is SystemScreen.ApplicationDetails -> Intent(
-            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            packageName.toPackageUri(),
+    private fun startSafely(intent: Intent): Boolean = try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (_: ActivityNotFoundException) {
+        // A device without this destination keeps the prompt working.
+        false
+    } catch (_: SecurityException) {
+        // Android may refuse the destination; refusing is not a crash.
+        false
+    }
+
+    private fun SystemScreen.toIntents(): List<Intent> = when (this) {
+        SystemScreen.AndroidSettings -> listOf(Intent(Settings.ACTION_SETTINGS))
+        SystemScreen.WifiSettings -> listOf(Intent(Settings.ACTION_WIFI_SETTINGS))
+        SystemScreen.BluetoothSettings -> listOf(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        SystemScreen.HomeSettings -> listOf(Intent(Settings.ACTION_HOME_SETTINGS))
+        SystemScreen.RateApp -> listOf(
+            Intent(Intent.ACTION_VIEW, Uri.parse("$PLAY_MARKET_URI${context.packageName}")),
+            Intent(Intent.ACTION_VIEW, Uri.parse("$PLAY_WEB_URI${context.packageName}")),
         )
-        is SystemScreen.Uninstall -> Intent(Intent.ACTION_DELETE, packageName.toPackageUri())
+        SystemScreen.GitHubRepository -> listOf(
+            Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPOSITORY_URI)),
+        )
+        is SystemScreen.ApplicationDetails -> listOf(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageName.toPackageUri()),
+        )
+        is SystemScreen.Uninstall -> listOf(
+            Intent(Intent.ACTION_DELETE, packageName.toPackageUri()),
+        )
     }
 
     private fun String.toPackageUri(): Uri = Uri.fromParts("package", this, null)
+
+    private companion object {
+        const val PLAY_MARKET_URI = "market://details?id="
+        const val PLAY_WEB_URI = "https://play.google.com/store/apps/details?id="
+        const val GITHUB_REPOSITORY_URI = "https://github.com/Gybra/Terminal-Launcher"
+    }
 }

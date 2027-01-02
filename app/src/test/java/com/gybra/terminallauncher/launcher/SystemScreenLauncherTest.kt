@@ -82,6 +82,51 @@ class SystemScreenLauncherTest {
         SystemScreenLauncher(context).open(SystemScreen.WifiSettings)
     }
 
+    @Test
+    fun `opens the Play Store listing for this package when rating the app`() {
+        val context: Context = mock()
+        whenever(context.packageName).thenReturn("com.gybra.terminallauncher")
+
+        SystemScreenLauncher(context).open(SystemScreen.RateApp)
+
+        val intent = argumentCaptor<Intent>()
+        verify(context).startActivity(intent.capture())
+        assertEquals(Intent.ACTION_VIEW, intent.firstValue.action)
+        assertEquals("market://details?id=com.gybra.terminallauncher", intent.firstValue.data.toString())
+    }
+
+    @Test
+    fun `falls back to the web Play Store page when no market app handles RateApp`() {
+        val context: Context = mock()
+        whenever(context.packageName).thenReturn("com.gybra.terminallauncher")
+        var attempts = 0
+        whenever(context.startActivity(any())).thenAnswer {
+            attempts += 1
+            if (attempts == 1) throw ActivityNotFoundException()
+            Unit
+        }
+
+        SystemScreenLauncher(context).open(SystemScreen.RateApp)
+
+        val intents = argumentCaptor<Intent>()
+        verify(context, org.mockito.kotlin.times(2)).startActivity(intents.capture())
+        assertEquals("market://details?id=com.gybra.terminallauncher", intents.firstValue.data.toString())
+        assertEquals(
+            "https://play.google.com/store/apps/details?id=com.gybra.terminallauncher",
+            intents.secondValue.data.toString(),
+        )
+    }
+
+    @Test
+    fun `opens the public GitHub repository page`() {
+        val intent = assertOpens(
+            screen = SystemScreen.GitHubRepository,
+            action = Intent.ACTION_VIEW,
+        )
+
+        assertEquals("https://github.com/Gybra/Terminal-Launcher", intent.data.toString())
+    }
+
     private fun assertOpens(screen: SystemScreen, action: String): Intent {
         val context: Context = mock()
 
