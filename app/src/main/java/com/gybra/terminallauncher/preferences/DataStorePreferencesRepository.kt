@@ -197,6 +197,12 @@ public class DataStorePreferencesRepository(
         }
     }
 
+    override suspend fun dismissReviewPrompt() {
+        dataStore.edit { preferences ->
+            preferences[Keys.reviewPromptDismissed] = true
+        }
+    }
+
     private fun mapPreferences(preferences: Preferences): LauncherPreferences = LauncherPreferences(
         shellType = preferences[Keys.shellType].toEnum(ShellType.entries, defaults.shellType),
         terminalTheme = preferences[Keys.terminalTheme]
@@ -220,6 +226,8 @@ public class DataStorePreferencesRepository(
         usage = preferences[Keys.appUsage]?.toUsage() ?: defaults.usage,
         accessibilityConsent = preferences[Keys.accessibilityConsent]
             .toEnum(AccessibilityConsent.entries, defaults.accessibilityConsent),
+        reviewPromptDismissed = preferences[Keys.reviewPromptDismissed]
+            ?: defaults.reviewPromptDismissed,
     )
 
     /**
@@ -306,6 +314,8 @@ public class DataStorePreferencesRepository(
             stringSetPreferencesKey("pinned_shortcuts")
         val aliases: Preferences.Key<Set<String>> = stringSetPreferencesKey("aliases")
         val appUsage: Preferences.Key<Set<String>> = stringSetPreferencesKey("app_usage")
+        val reviewPromptDismissed: Preferences.Key<Boolean> =
+            booleanPreferencesKey("review_prompt_dismissed")
     }
 
     private companion object {

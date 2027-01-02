@@ -121,6 +121,16 @@ public interface ShellProfile {
     public fun formatDefaultLauncherInvitation(): String =
         formatMessage("not default home · tap or type ${aliasFor(Command.HOME_SETTINGS)} to set")
 
+    /**
+     * Writes the one-time review prompt shown on Home for engaged users, formatted in this shell's
+     * voice.
+     */
+    public fun formatReviewInvitation(): ReviewInvitation = ReviewInvitation(
+        message = formatMessage("enjoying terminal launcher?"),
+        rateLabel = formatMessage("rate"),
+        dismissLabel = formatMessage("dismiss"),
+    )
+
     /** Writes the battery part of the line Home keeps above everything else. */
     public fun formatBattery(battery: BatteryStatus): String = formatMessage(
         "${battery.percentage}%" + if (battery.charging) " charging" else "",
