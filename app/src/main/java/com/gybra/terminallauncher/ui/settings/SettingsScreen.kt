@@ -84,6 +84,12 @@ public fun SettingsScreen(
         }
         section(state, SettingsSection.PROMPT, openSection, toggle) { PromptRows(state, actions) }
         section(state, SettingsSection.NOTIFICATIONS, openSection, toggle) { NotificationRows(state, actions) }
+        item(key = SettingsEntry.RATE_APP.key) {
+            ActionLine(text = state.write(SettingsEntry.RATE_APP.label), onClick = actions.openRateApp)
+        }
+        item(key = SettingsEntry.STAR_GITHUB.key) {
+            ActionLine(text = state.write(SettingsEntry.STAR_GITHUB.label), onClick = actions.openGitHub)
+        }
         item(key = SettingsEntry.PRIVACY_POLICY.key) {
             ActionLine(text = state.write(SettingsEntry.PRIVACY_POLICY.label), onClick = onOpenPrivacy)
         }

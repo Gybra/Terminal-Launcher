@@ -278,6 +278,36 @@ class LauncherAppTest {
     }
 
     @Test
+    fun `forwards review prompt rate and dismiss actions from Home`() {
+        var requestedReview = 0
+        var dismissedPrompt = 0
+        composeRule.setContent {
+            LauncherApp(
+                homeState = homeState().copy(
+                    reviewInvitation = UnixShellProfile.formatReviewInvitation(),
+                ),
+                settingsState = settingsState(),
+                settingsActions = emptySettingsActions(),
+                promptActions = emptyPromptActions(),
+                submittedActions = emptyFlow(),
+                onLaunchApp = {},
+                onLaunchShortcut = {},
+                onRowStart = {},
+                onLockScreen = {},
+                onOpenSystemScreen = {},
+                onRestartLauncher = {},
+                onRequestReview = { requestedReview += 1 },
+                onDismissReviewPrompt = { dismissedPrompt += 1 },
+            )
+        }
+
+        composeRule.onNodeWithTag(HomeItem.REVIEW_RATE.key).performClick()
+        composeRule.onNodeWithTag(HomeItem.REVIEW_DISMISS.key).performClick()
+        assertEquals(1, requestedReview)
+        assertEquals(2, dismissedPrompt)
+    }
+
+    @Test
     fun `forwards a swipe up on Home to Overview`() {
         var overview = 0
         composeRule.setContent {

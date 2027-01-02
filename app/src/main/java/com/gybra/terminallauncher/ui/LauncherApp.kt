@@ -51,6 +51,8 @@ public fun LauncherApp(
     onExpandNotifications: () -> Unit = {},
     onExpandQuickSettings: () -> Unit = {},
     onOpenOverview: () -> Unit = {},
+    onRequestReview: () -> Unit = {},
+    onDismissReviewPrompt: () -> Unit = {},
 ) {
     var destination by rememberSubmittedActionDestination(
         submittedActions, onLaunchApp, onOpenSystemScreen, onRestartLauncher,
@@ -80,21 +82,15 @@ public fun LauncherApp(
         if (destination == LauncherDestination.HOME) {
             HomeScreen(
                 state = homeState,
-                onAppClick = { app ->
-                    releasePrompt()
-                    onRowStart()
-                    onLaunchApp(app)
-                },
-                onShortcutClick = { shortcut ->
-                    releasePrompt()
-                    onRowStart()
-                    onLaunchShortcut(shortcut)
-                },
+                onAppClick = { app -> releasePrompt(); onRowStart(); onLaunchApp(app) },
+                onShortcutClick = { shortcut -> releasePrompt(); onRowStart(); onLaunchShortcut(shortcut) },
                 onLockScreen = onLockScreen,
                 onExpandNotifications = onExpandNotifications,
                 onExpandQuickSettings = onExpandQuickSettings,
                 onOpenOverview = onOpenOverview,
                 onOpenHomeSettings = { releasePrompt(); onOpenSystemScreen(SystemScreen.HomeSettings) },
+                onRateApp = { releasePrompt(); onDismissReviewPrompt(); onRequestReview() },
+                onDismissReviewPrompt = onDismissReviewPrompt,
                 promptActions = promptActions,
             )
         } else if (destination == LauncherDestination.SETTINGS) {

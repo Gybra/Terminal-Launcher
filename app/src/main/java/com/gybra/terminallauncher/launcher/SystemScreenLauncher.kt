@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.net.toUri
 
 /**
  * Opens the system destinations the launcher knows by name. Each one maps to a documented Android
@@ -39,11 +40,11 @@ public class SystemScreenLauncher(
         SystemScreen.BluetoothSettings -> listOf(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
         SystemScreen.HomeSettings -> listOf(Intent(Settings.ACTION_HOME_SETTINGS))
         SystemScreen.RateApp -> listOf(
-            Intent(Intent.ACTION_VIEW, Uri.parse("$PLAY_MARKET_URI${context.packageName}")),
-            Intent(Intent.ACTION_VIEW, Uri.parse("$PLAY_WEB_URI${context.packageName}")),
+            Intent(Intent.ACTION_VIEW, "$PLAY_MARKET_URI${context.packageName}".toUri()),
+            Intent(Intent.ACTION_VIEW, "$PLAY_WEB_URI${context.packageName}".toUri()),
         )
         SystemScreen.GitHubRepository -> listOf(
-            Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPOSITORY_URI)),
+            Intent(Intent.ACTION_VIEW, GITHUB_REPOSITORY_URI.toUri()),
         )
         is SystemScreen.ApplicationDetails -> listOf(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageName.toPackageUri()),
