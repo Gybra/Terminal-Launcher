@@ -14,6 +14,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
@@ -109,7 +110,7 @@ class SystemScreenLauncherTest {
         SystemScreenLauncher(context).open(SystemScreen.RateApp)
 
         val intents = argumentCaptor<Intent>()
-        verify(context, org.mockito.kotlin.times(2)).startActivity(intents.capture())
+        verify(context, times(2)).startActivity(intents.capture())
         assertEquals("market://details?id=com.gybra.terminallauncher", intents.firstValue.data.toString())
         assertEquals(
             "https://play.google.com/store/apps/details?id=com.gybra.terminallauncher",
